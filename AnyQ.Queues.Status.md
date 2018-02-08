@@ -1,6 +1,6 @@
 ## `IStatusProvider`
 
-Provides methods for writing `AnyQ.Jobs.JobStatus` entries to a store
+Provides methods for writing [AnyQ.Jobs.JobStatus](AnyQ.Jobs#jobstatus) entries to a store
 ```csharp
 public interface AnyQ.Queues.Status.IStatusProvider
 
