@@ -1,8 +1,93 @@
-## `JobQueueListener`
+## `IJobQueueFactory`
 
-Represents a process for handling incoming [AnyQ.Jobs.JobRequest](AnyQ.Jobs#jobrequest) objects and directing them to the appropriate [AnyQ.Jobs.JobHandler](AnyQ.Jobs#jobhandler)
+Provides methods for creating a [AnyQ.Queues.JobQueue](AnyQ.Queues#jobqueue)
 ```csharp
-public class AnyQ.JobQueueListener
+public interface AnyQ.Queues.IJobQueueFactory
+
+```
+
+Methods
+
+| Type | Name | Summary | 
+| --- | --- | --- | 
+| `JobQueue` | Create(`HandlerConfiguration` handlerConfiguration) | Create a new [AnyQ.Queues.JobQueue](AnyQ.Queues#jobqueue) for the specified queue | 
+
+
+## `IJobQueueReceiver`
+
+Provides methods for receiving messages on a queue and producing [AnyQ.Jobs.ProcessingRequest](AnyQ.Jobs#processingrequest)s
+```csharp
+public interface AnyQ.Queues.IJobQueueReceiver
+
+```
+
+Events
+
+| Type | Name | Summary | 
+| --- | --- | --- | 
+| `EventHandler<JobReceivedEventArgs>` | JobReceived | Fired when a [AnyQ.Jobs.ProcessingRequest](AnyQ.Jobs#processingrequest) is generated from an [AnyQ.Queues.IMessage](AnyQ.Queues#imessage) | 
+
+
+Methods
+
+| Type | Name | Summary | 
+| --- | --- | --- | 
+| `void` | Close() | Stop listening and close the queue | 
+| `void` | StartListening() | Start listening for jobs on the queue | 
+
+
+## `IJobQueueSender`
+
+Provides methods for sending jobs to an [AnyQ.Queues.IMessageQueue](AnyQ.Queues#imessagequeue)
+```csharp
+public interface AnyQ.Queues.IJobQueueSender
+
+```
+
+Methods
+
+| Type | Name | Summary | 
+| --- | --- | --- | 
+| `IMessage` | SendJob(`String` type, `Object` payload, `String` messageLabel) | Send a message to the queue | 
+
+
+## `IMessage`
+
+Describes the content of a message
+```csharp
+public interface AnyQ.Queues.IMessage
+
+```
+
+Properties
+
+| Type | Name | Summary | 
+| --- | --- | --- | 
+| `Stream` | BodyStream | `System.IO.Stream` containing the message data (a JobRequest object) | 
+| `String` | Id | Unique identifier for the message | 
+| `String` | Label | Human-readable name for the message | 
+
+
+## `IMessageFactory`
+
+Provides methods for creating [AnyQ.Queues.IMessage](AnyQ.Queues#imessage) instances for use in an [AnyQ.Queues.IMessageQueue](AnyQ.Queues#imessagequeue)
+```csharp
+public interface AnyQ.Queues.IMessageFactory
+
+```
+
+Methods
+
+| Type | Name | Summary | 
+| --- | --- | --- | 
+| `IMessage` | Create(`Stream` bodyStream, `String` label) | Create an [AnyQ.Queues.IMessage](AnyQ.Queues#imessage) with the provided `System.IO.Stream` for creating the body | 
+
+
+## `IMessageQueue`
+
+Represents a queue that sends and receives [AnyQ.Queues.IMessage](AnyQ.Queues#imessage)s
+```csharp
+public interface AnyQ.Queues.IMessageQueue
     : IDisposable
 
 ```
@@ -11,48 +96,70 @@ Properties
 
 | Type | Name | Summary | 
 | --- | --- | --- | 
-| `Boolean` | Listening | Indicates that the listener is listening for jobs | 
+| `String` | Id | Unique identifier for the queue | 
+| `String` | Name | Human-readable name for the queue | 
 
 
 Events
 
 | Type | Name | Summary | 
 | --- | --- | --- | 
-| `EventHandler<ProcessingCompletedEventArgs>` | ProcessingCompleted | Fired when a [AnyQ.Jobs.ProcessingRequest](AnyQ.Jobs#processingrequest) is processed successfully | 
-| `EventHandler<ProcessingFailedEventArgs>` | ProcessingFailed | Fired when the processing of a [AnyQ.Jobs.ProcessingRequest](AnyQ.Jobs#processingrequest) fails | 
-| `EventHandler<ProcessingFailedEventArgs>` | ProcessingTimedOut | Fired when a [AnyQ.Jobs.JobHandler.ProcessAsync(AnyQ.Jobs.ProcessingRequest,System.Threading.CancellationToken)](AnyQ.Jobs.JobHandler.ProcessAsync(AnyQ.Jobs.ProcessingRequest,System.Threading#cancellationtoken)) call times out  (see [AnyQ.ListenerConfiguration.JobTimeout](AnyQ.ListenerConfiguration#jobtimeout)) | 
-| `EventHandler<RequestRedirectedEventArgs>` | RequestRedirected | Fired when a [AnyQ.Jobs.ProcessingRequest](AnyQ.Jobs#processingrequest) is redirected to another queue | 
-| `EventHandler<StatusReportedEventArgs>` | StatusReported | Fired when a [AnyQ.Jobs.JobStatus](AnyQ.Jobs#jobstatus) report is generated | 
+| `EventHandler<ReceivedMessageEventArgs>` | ReceivedMessage | Fired when an [AnyQ.Queues.IMessage](AnyQ.Queues#imessage) is received | 
 
 
 Methods
 
 | Type | Name | Summary | 
 | --- | --- | --- | 
-| `void` | AddHandler(`JobHandler` handler) | Add a new [AnyQ.Jobs.JobHandler](AnyQ.Jobs#jobhandler) for processing of new jobs | 
-| `void` | AddHandlerLocator(`IJobHandlerLocator` locator) | Add an [AnyQ.Jobs.IJobHandlerLocator](AnyQ.Jobs#ijobhandlerlocator) for loading handlers | 
-| `void` | AddRedirectStrategy(`String` queueId, `RedirectStrategy` strategy) | Add or replace a [AnyQ.Jobs.RedirectStrategy](AnyQ.Jobs#redirectstrategy) on a specific [AnyQ.Queues.IMessageQueue](AnyQ.Queues#imessagequeue) | 
-| `void` | AddStatusProvider(`IStatusProvider` provider) | Add a new [AnyQ.Queues.Status.IStatusProvider](AnyQ.Queues.Status#istatusprovider) to writing job status | 
-| `void` | DeleteMessage(`String` queueId, `String` messageId) | Delete a specific message from the specified queue | 
-| `void` | Dispose() | Releases all resources used by the [AnyQ.JobQueueListener](AnyQ#jobqueuelistener) | 
-| `void` | ExecuteJob(`String` queueId, `String` messageId) | Execute a specific job on a queue | 
-| `void` | ExecuteJob(`String` queueId) | Execute a specific job on a queue | 
-| `Task` | ExecuteJobAsync(`String` queueId, `String` messageId) | Synchronously execute a job from the specified queue | 
-| `IMessage` | GetMessage(`String` queueId, `String` messageId) | Get a specific message from the specified queue without removing it from the queue | 
-| `IEnumerable<IMessage>` | GetMessages(`String` queueId) | Get a specific message from the specified queue without removing them from the queue | 
-| `void` | Listen() | Initiate queue listening on all [AnyQ.Queues.JobQueue](AnyQ.Queues#jobqueue)s | 
-| `void` | PurgeQueue(`String` queueId) | Delete all messages from the specified queue | 
-| `void` | ReceiveMessage(`String` queueId, `String` messageId) | Get a specific message from the specified queue without removing them from the queue | 
-| `void` | ReceiveMessage(`String` queueId) | Get a specific message from the specified queue without removing them from the queue | 
-| `IMessage` | SendJob(`String` queueId, `String` type, `Object` payload, `String` label) | Send a new job to the specified queue | 
-| `void` | Stop(`Boolean` cancelProcessing = False) | Halt queue listening on all [AnyQ.Queues.JobQueue](AnyQ.Queues#jobqueue)s | 
+| `void` | BeginReceive() | Begin listening to the queue | 
+| `void` | DeleteMessage(`String` messageId) | Delete a specific message from the queue | 
+| `void` | EndRecieve() | Stop listening and close the queue | 
+| `IMessage` | GetMessage(`String` messageId) | Get a specific message from the queue | 
+| `IEnumerable<IMessage>` | GetMessages() | Get all messages from the queue | 
+| `void` | Purge() | Delete all messages from the queue | 
+| `void` | Receive(`String` messageId) | Receive a message by unique ID | 
+| `void` | Receive() | Receive a message by unique ID | 
+| `IMessage` | Send(`IMessage` message) | Push a message onto the queue | 
 
 
-## `ListenerConfiguration`
+## `IMessageQueueFactory`
 
-Provides access to common configuration values related to a [AnyQ.JobQueueListener](AnyQ#jobqueuelistener)
+Provides methods for generating instances of [AnyQ.Queues.IMessageQueue](AnyQ.Queues#imessagequeue)
 ```csharp
-public class AnyQ.ListenerConfiguration
+public interface AnyQ.Queues.IMessageQueueFactory
+
+```
+
+Methods
+
+| Type | Name | Summary | 
+| --- | --- | --- | 
+| `IMessageQueue` | Create(`QueueCreationOptions` options) | Create an [AnyQ.Queues.IMessageQueue](AnyQ.Queues#imessagequeue) with the specified unique Id and human-readable name | 
+| `Boolean` | Exists(`String` queueId) | Check if the a queue with the specified unique identifier exists | 
+
+
+## `IRequestSerializer`
+
+Provides mechanisms for converting a [AnyQ.Jobs.JobRequest](AnyQ.Jobs#jobrequest) to and from a `System.IO.Stream` for use in an [AnyQ.Queues.IMessage.BodyStream](AnyQ.Queues.IMessage#bodystream)
+```csharp
+public interface AnyQ.Queues.IRequestSerializer
+
+```
+
+Methods
+
+| Type | Name | Summary | 
+| --- | --- | --- | 
+| `JobRequest` | Deserialize(`Stream` request) | Deserialize a `System.IO.Stream` from an [AnyQ.Queues.IMessage.BodyStream](AnyQ.Queues.IMessage#bodystream) into a [AnyQ.Jobs.JobRequest](AnyQ.Jobs#jobrequest) | 
+| `Stream` | Serialize(`JobRequest` request) | Serialize the [AnyQ.Jobs.JobRequest](AnyQ.Jobs#jobrequest) into a `System.IO.Stream` | 
+
+
+## `JobQueue`
+
+Represents a wrapper around an [AnyQ.Queues.IMessageQueue](AnyQ.Queues#imessagequeue) for handling serialization of payloads  and creation of [AnyQ.Jobs.ProcessingRequest](AnyQ.Jobs#processingrequest)s
+```csharp
+public class AnyQ.Queues.JobQueue
+    : IDisposable
 
 ```
 
@@ -60,32 +167,41 @@ Properties
 
 | Type | Name | Summary | 
 | --- | --- | --- | 
-| `Int32` | JobTimeout | Amount of time in milliseconds before a job is canceled and the status is reported as "TimedOut" | 
+| `String` | QueueId | Unique identifier for the queue | 
 
 
-## `MessageNotFoundException`
+Events
 
-Represents an exception indicating that a message cannot be found.
+| Type | Name | Summary | 
+| --- | --- | --- | 
+| `EventHandler<JobReceivedEventArgs>` | JobReceived | Fired when a job is received | 
+
+
+Methods
+
+| Type | Name | Summary | 
+| --- | --- | --- | 
+| `void` | Close() | Close the connection to the queue and stop listening | 
+| `void` | DeleteMessage(`String` messageId) | Delete a specific message from the queue | 
+| `void` | Dispose(`Boolean` disposing) | Release all resources used by the [AnyQ.Queues.JobQueue](AnyQ.Queues#jobqueue) | 
+| `void` | Dispose() | Release all resources used by the [AnyQ.Queues.JobQueue](AnyQ.Queues#jobqueue) | 
+| `IMessage` | GetMessage(`String` messageId) | Get a specific message from the queue | 
+| `IEnumerable<IMessage>` | GetMessages() | Get all messages from the queue | 
+| `ProcessingRequest` | GetProcessingRequest(`String` messageId) | Get a [AnyQ.Jobs.ProcessingRequest](AnyQ.Jobs#processingrequest) for the specified message | 
+| `void` | OnReceivedJob(`Object` sender, `ReceivedMessageEventArgs` e) | Executed when a job arrives on the queue | 
+| `void` | Purge() | Delete all messages from the queue | 
+| `void` | ReceiveMessage(`String` messageId) | Receive a message by [AnyQ.Queues.IMessage.Id](AnyQ.Queues.IMessage#id) | 
+| `void` | ReceiveMessage() | Receive a message by [AnyQ.Queues.IMessage.Id](AnyQ.Queues.IMessage#id) | 
+| `IMessage` | SendJob(`String` type, `Object` payload, `String` messageLabel) | Send a new [AnyQ.Jobs.JobRequest](AnyQ.Jobs#jobrequest) (serialized into an [AnyQ.Queues.IMessage](AnyQ.Queues#imessage)) to the queue handled by this instance | 
+| `void` | StartListening() | Begin listening for [AnyQ.Queues.IMessage](AnyQ.Queues#imessage)s on the [AnyQ.Queues.IMessageQueue](AnyQ.Queues#imessagequeue) | 
+| `String` | ToString() | Returns a string that describes the [AnyQ.Queues.JobQueue](AnyQ.Queues#jobqueue) | 
+
+
+## `JobReceivedEventArgs`
+
+Represents event data for receiving a job on a [AnyQ.Queues.JobQueue](AnyQ.Queues#jobqueue)
 ```csharp
-public class AnyQ.MessageNotFoundException
-    : Exception, ISerializable, _Exception
-
-```
-
-## `QueueNotAvailableException`
-
-Represents an exception indicating that a queue cannot be accessed.
-```csharp
-public class AnyQ.QueueNotAvailableException
-    : Exception, ISerializable, _Exception
-
-```
-
-## `RequestRedirectedEventArgs`
-
-Represents even data associated with a [AnyQ.Jobs.ProcessingRequest](AnyQ.Jobs#processingrequest) being redirected
-```csharp
-public class AnyQ.RequestRedirectedEventArgs
+public class AnyQ.Queues.JobReceivedEventArgs
     : EventArgs
 
 ```
@@ -94,25 +210,31 @@ Properties
 
 | Type | Name | Summary | 
 | --- | --- | --- | 
-| `String` | FromQueue | Message generated upon redirect | 
-| `IMessage` | NewMessage | Message generated upon redirect | 
-| `String` | ToQueue | Message generated upon redirect | 
+| `ProcessingRequest` | ProcessingRequest | Request generated from the received [AnyQ.Queues.IMessage](AnyQ.Queues#imessage) | 
 
 
-## `ServiceNotAvailableException`
+## `QueueCreationOptions`
 
-Exception indicating that a queuing service is not available
+Defines options for creating [AnyQ.Queues.IMessageQueue](AnyQ.Queues#imessagequeue) objects
 ```csharp
-public class AnyQ.ServiceNotAvailableException
-    : Exception, ISerializable, _Exception
+public class AnyQ.Queues.QueueCreationOptions
 
 ```
 
-## `StatusReportedEventArgs`
+Properties
 
-Represents the data related to the recording of a [AnyQ.Jobs.JobStatus](AnyQ.Jobs#jobstatus)
+| Type | Name | Summary | 
+| --- | --- | --- | 
+| `String` | QueueId | Unique Id for the [AnyQ.Queues.IMessageQueue](AnyQ.Queues#imessagequeue) | 
+| `String` | QueueName | Human-readable name for the [AnyQ.Queues.IMessageQueue](AnyQ.Queues#imessagequeue) | 
+| `Nullable<TimeSpan>` | ThrottleInterval | Rate at which the queue receives jobs | 
+
+
+## `ReceivedMessageEventArgs`
+
+Represents event data for an [AnyQ.Queues.IMessageQueue](AnyQ.Queues#imessagequeue) receiving a message
 ```csharp
-public class AnyQ.StatusReportedEventArgs
+public class AnyQ.Queues.ReceivedMessageEventArgs
     : EventArgs
 
 ```
@@ -121,4 +243,4 @@ Properties
 
 | Type | Name | Summary | 
 | --- | --- | --- | 
-| `JobStatus` | Status | [AnyQ.Jobs.JobStatus](AnyQ.Jobs#jobstatus) being recorded | 
+| `IMessage` | Message | Message received from queue | 
