@@ -28,3 +28,19 @@
 ## [AnyQ.Queues.Status](AnyQ.Queues.Status)
 
 - [`IStatusProvider`](AnyQ.Queues.Status#istatusprovider)
+
+## [AnyQ.Formatters](AnyQ.Formatters)
+
+- [`IPayloadFormatter`](AnyQ.Formatters#ipayloadformatter)
+
+## [AnyQ.Jobs](AnyQ.Jobs)
+
+- [`HandlerConfiguration`](AnyQ.Jobs#handlerconfiguration)
+- [`IJobHandlerLocator`](AnyQ.Jobs#ijobhandlerlocator)
+- [`JobHandler`](AnyQ.Jobs#jobhandler)
+- [`JobRequest`](AnyQ.Jobs#jobrequest)
+- [`JobStatus`](AnyQ.Jobs#jobstatus)
+- [`ProcessingCompletedEventArgs`](AnyQ.Jobs#processingcompletedeventargs)
+- [`ProcessingFailedEventArgs`](AnyQ.Jobs#processingfailedeventargs)
+- [`ProcessingRequest`](AnyQ.Jobs#processingrequest)
+- [`RedirectStrategy`](AnyQ.Jobs#redirectstrategy)
